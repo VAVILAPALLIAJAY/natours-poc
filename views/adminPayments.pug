@@ -1,0 +1,25 @@
+extends layout
+
+block content
+  main.dashboard
+    .dashboard-header
+      h1 Manage Payments
+    if payments && payments.length
+      table.tour-table
+        thead
+          tr
+            th User
+            th Amount
+            th Currency
+            th Status
+            th Reference
+        tbody
+          each p in payments
+            tr
+              td= p.user ? p.user.email : 'n/a'
+              td= p.amount
+              td= p.currency
+              td= p.status
+              td= p.reference || p.id
+    else
+      p No payments found.

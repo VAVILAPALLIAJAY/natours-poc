@@ -1,0 +1,31 @@
+extends layout
+
+block content
+  main.dashboard
+    .dashboard-header
+      h1 My Payments
+    if payments && payments.length
+      table.tour-table
+        thead
+          tr
+            th Tour
+            th Amount
+            th Status
+            th Reference
+            th Date
+            th Actions
+        tbody
+          each p in payments
+            tr
+              td= p.tour ? p.tour.name : 'n/a'
+              td= p.amount
+              td= p.status
+              td= p.reference || p.id
+              td= p.createdAt ? p.createdAt.toDateString() : 'n/a'
+              td.actions
+                if p.status !== 'succeeded' && p.booking
+                  a.btn.btn-ghost(href=`/my-bookings/${p.booking}/pay`) Retry
+                else
+                  span -
+    else
+      p No payments yet.

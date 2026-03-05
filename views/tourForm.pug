@@ -1,0 +1,66 @@
+extends layout
+
+block content
+  main.form-page.centered
+    if error
+      p.form-error= error
+    if tour
+      .card
+        h1 Edit Tour
+        form.form(method="POST", action=`/tours/${tour.id}`, enctype="multipart/form-data")
+          label(for="name") Name
+          input#name(type="text", name="name", required, value=tour.name)
+          label(for="price") Price
+          input#price(type="number", name="price", required, value=tour.price)
+          label(for="duration") Duration
+          input#duration(type="number", name="duration", value=tour.duration)
+          label(for="maxGroupSize") Max Group Size
+          input#maxGroupSize(type="number", name="maxGroupSize", value=tour.maxGroupSize)
+          label(for="difficulty") Difficulty
+          select#difficulty(name="difficulty")
+            option(value="") Select
+            option(value="easy" selected=tour.difficulty==='easy') Easy
+            option(value="medium" selected=tour.difficulty==='medium') Medium
+            option(value="difficult" selected=tour.difficulty==='difficult') Difficult
+          label(for="summary") Summary
+          textarea#summary(name="summary", rows="4")= tour.summary
+          p.help Upload a cover image and up to 3 gallery images.
+          label(for="imageCover") Cover Image
+          input#imageCover(type="file", name="imageCover", accept="image/*")
+          label(for="images") Gallery Images
+          input#images(type="file", name="images", accept="image/*", multiple)
+          .form-actions
+            button.btn(type="submit") Save
+            a.btn.btn-ghost(href="/dashboard") Back to Dashboard
+            a.btn.btn-ghost(href="/admin") Back to Admin
+            a.btn.btn-ghost(href="/tours") Back to Tours
+    else
+      .card
+        h1 Create Tour
+        form.form(method="POST", action="/tours", enctype="multipart/form-data")
+          label(for="name") Name
+          input#name(type="text", name="name", required, value=tour && tour.name ? tour.name : '')
+          label(for="price") Price
+          input#price(type="number", name="price", required, value=tour && tour.price ? tour.price : '')
+          label(for="duration") Duration
+          input#duration(type="number", name="duration", value=tour && tour.duration ? tour.duration : '')
+          label(for="maxGroupSize") Max Group Size
+          input#maxGroupSize(type="number", name="maxGroupSize", value=tour && tour.maxGroupSize ? tour.maxGroupSize : '')
+          label(for="difficulty") Difficulty
+          select#difficulty(name="difficulty")
+            option(value="") Select
+            option(value="easy") Easy
+            option(value="medium") Medium
+            option(value="difficult") Difficult
+          label(for="summary") Summary
+          textarea#summary(name="summary", rows="4")= tour && tour.summary ? tour.summary : ''
+          p.help Upload a cover image and up to 3 gallery images.
+          label(for="imageCover") Cover Image
+          input#imageCover(type="file", name="imageCover", accept="image/*")
+          label(for="images") Gallery Images
+          input#images(type="file", name="images", accept="image/*", multiple)
+          .form-actions
+            button.btn(type="submit") Create
+            a.btn.btn-ghost(href="/dashboard") Back to Dashboard
+            a.btn.btn-ghost(href="/admin") Back to Admin
+            a.btn.btn-ghost(href="/tours") Back to Tours

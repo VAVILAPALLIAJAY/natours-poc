@@ -1,0 +1,21 @@
+extends layout
+
+block content
+  main.form-page.centered
+    .card
+      h1 Create Booking
+      form.form(method="POST", action="/bookings")
+        label(for="tour") Tour
+        select#tour(name="tour" required)
+          option(value="") Select tour
+          each t in tours
+            option(value=t.id)= t.name
+        label(for="participants") Travelers
+        input#participants(type="number", name="participants", min="1", value="1")
+        label(for="startDate") Date
+        input#startDate(type="date", name="startDate")
+        label(for="price") Total Price
+        input#price(type="number", name="price", required)
+        .form-actions
+          button.btn(type="submit") Book Now
+          a.btn.btn-ghost(href="/my-bookings") Back

@@ -1,0 +1,15 @@
+extends layout
+
+block content
+  main.auth.centered
+    .card
+      h1 Login
+      p.lede Welcome back. Continue your journey.
+      if error
+        p.form-error= error
+      form.auth-form(method="POST", action="/login")
+        label(for="email") Email
+        input#email(type="email", name="email", required, value=form && form.email ? form.email : '')
+        label(for="password") Password
+        input#password(type="password", name="password", required)
+        button.btn(type="submit") Login

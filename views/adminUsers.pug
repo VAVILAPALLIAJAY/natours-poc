@@ -1,0 +1,21 @@
+extends layout
+
+block content
+  main.dashboard
+    .dashboard-header
+      h1 Manage Users
+    if users && users.length
+      table.tour-table
+        thead
+          tr
+            th Name
+            th Email
+            th Role
+        tbody
+          each u in users
+            tr
+              td= u.name
+              td= u.email
+              td= u.role
+    else
+      p No users found.

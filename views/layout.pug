@@ -1,0 +1,82 @@
+doctype html
+html(lang="en")
+  head
+    meta(charset="UTF-8")
+    meta(name="viewport", content="width=device-width, initial-scale=1.0")
+    title= title
+    link(rel="stylesheet", href="/css/main.css")
+  body
+    .app-shell
+      aside.sidebar
+        .brand
+          span.brand-mark N
+          span.brand-name Natours
+        nav.side-nav
+          .side-section
+            p.side-title MAIN
+            a.side-link(href="/")
+              span.side-icon H
+              span Home
+            a.side-link(href="/tours")
+              span.side-icon T
+              span Tours
+            a.side-link(href="/contact")
+              span.side-icon C
+              span Contact
+          if user
+            .side-section
+              p.side-title ACCOUNT
+              a.side-link(href="/dashboard")
+                span.side-icon D
+                span Dashboard
+              a.side-link(href="/my-bookings")
+                span.side-icon B
+                span My Bookings
+              a.side-link(href="/bookings/new")
+                span.side-icon +
+                span Create Booking
+              a.side-link(href="/my-tours")
+                span.side-icon M
+                span My Tours
+              a.side-link(href="/my-payments")
+                span.side-icon P
+                span My Payments
+            if user.role === 'admin'
+              .side-section
+                p.side-title ADMIN
+                a.side-link(href="/admin")
+                  span.side-icon A
+                  span Admin
+                a.side-link(href="/admin/users")
+                  span.side-icon U
+                  span Users
+                a.side-link(href="/admin/bookings")
+                  span.side-icon K
+                  span Bookings
+                a.side-link(href="/admin/payments")
+                  span.side-icon $
+                  span Payments
+            form(method="POST", action="/logout")
+              button.link(type="submit") Logout
+          else
+            .side-section
+              p.side-title ACCESS
+              a.side-link(href="/login")
+                span.side-icon L
+                span Login
+              a.side-link(href="/signup")
+                span.side-icon S
+                span Sign Up
+      main.content
+        block content
+    footer.site-footer
+      .footer-content
+        .footer-brand
+          span.brand-mark N
+          span.brand-name Natours
+        p Modern tours, made simple.
+        nav
+          a(href="/") Home
+          a(href="/tours") Tours
+          a(href="/contact") Contact
+      p.footer-note Built with Express, MongoDB, and Pug

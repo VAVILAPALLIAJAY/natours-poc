@@ -1,0 +1,37 @@
+extends layout
+
+block content
+  main.dashboard
+    .dashboard-header
+      h1 Admin Dashboard
+      a.btn(href="/tours/new") Create Tour
+    .stats
+      .stat-card
+        h3 Total Tours
+        p= stats.totalTours
+      .stat-card
+        h3 Total Users
+        p= stats.totalUsers
+      .stat-card
+        h3 Total Bookings
+        p= stats.totalBookings
+    h2 Recent Tours
+    if recentTours && recentTours.length
+      table.tour-table
+        thead
+          tr
+            th Name
+            th Price
+            th Difficulty
+            th Actions
+        tbody
+          each tour in recentTours
+            tr
+              td= tour.name
+              td= tour.price
+              td= tour.difficulty || 'n/a'
+              td.actions
+                a.btn.btn-ghost(href=`/tours/${tour.id}`) View
+                a.btn.btn-ghost(href=`/tours/${tour.id}/edit`) Edit
+    else
+      p No recent tours.

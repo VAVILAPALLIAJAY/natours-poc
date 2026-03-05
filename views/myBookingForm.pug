@@ -1,0 +1,16 @@
+extends layout
+
+block content
+  main.form-page.centered
+    .card
+      h1 Edit Booking
+      if booking && booking.tour
+        p.lede= booking.tour.name
+      form.form(method="POST", action=`/my-bookings/${booking.id}`)
+        label(for="participants") Travelers
+        input#participants(type="number", name="participants", min="1", value=booking.participants || 1)
+        label(for="startDate") Date
+        input#startDate(type="date", name="startDate", value=booking.startDate ? booking.startDate.toISOString().slice(0,10) : '')
+        .form-actions
+          button.btn(type="submit") Update Booking
+          a.btn.btn-ghost(href="/my-bookings") Back

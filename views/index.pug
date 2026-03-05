@@ -1,0 +1,21 @@
+extends layout
+
+block content
+  main.hero
+    .hero-content
+      h1= title
+      p.lede= message
+      .cta
+        if user
+          a.btn(href="/dashboard") Go to Dashboard
+        else
+          a.btn(href="/login") Login
+          a.btn.btn-ghost(href="/signup") Sign Up
+        a.btn.btn-ghost(href="/tours") Browse Tours
+        a.btn.btn-ghost(href="/api/v1") Explore API
+    .hero-card
+      h2 Quick Start
+      ul
+        li POST /api/v1/auth/signup
+        li POST /api/v1/auth/login
+        li GET /api/v1/tours

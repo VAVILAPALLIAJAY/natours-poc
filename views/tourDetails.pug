@@ -1,0 +1,20 @@
+extends layout
+
+block content
+  main.details
+    .details-card
+      if tour.imageCover
+        img.cover(src=`/img/tours/${tour.imageCover}`, alt= tour.name)
+      h1= tour.name
+      p.lede Price: #{tour.price}
+      p Duration: #{tour.duration || 'n/a'}
+      p Difficulty: #{tour.difficulty || 'n/a'}
+      if tour.images && tour.images.length
+        h2 Gallery
+        .gallery
+          each imgName in tour.images
+            img.thumb(src=`/img/tours/${imgName}`, alt= tour.name)
+      .cta
+        a.btn.btn-ghost(href=`/tours/${tour.id}/edit`) Edit
+        a.btn(href="/dashboard") Back to Dashboard
+        a.btn.btn-ghost(href=`/tours/${tour.id}/pay`) Pay Now

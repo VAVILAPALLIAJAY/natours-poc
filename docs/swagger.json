@@ -1,0 +1,442 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "Natours API",
+    "version": "1.0.0",
+    "description": "API documentation for Natours POC"
+  },
+  "servers": [
+    { "url": "http://localhost:5000", "description": "Local dev" }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    },
+    "schemas": {
+      "Tour": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string" },
+          "price": { "type": "number" },
+          "duration": { "type": "number" },
+          "destination": { "type": "string" },
+          "location": { "type": "string" },
+          "maxGroupSize": { "type": "number" },
+          "difficulty": { "type": "string", "enum": ["easy", "medium", "difficult"] },
+          "ratingsQuantity": { "type": "number" },
+          "summary": { "type": "string" },
+          "description": { "type": "string" },
+          "startDates": { "type": "array", "items": { "type": "string", "format": "date-time" } },
+          "startLocation": {
+            "type": "object",
+            "properties": {
+              "type": { "type": "string" },
+              "coordinates": { "type": "array", "items": { "type": "number" } },
+              "address": { "type": "string" },
+              "description": { "type": "string" }
+            }
+          },
+          "imageCover": { "type": "string" },
+          "images": { "type": "array", "items": { "type": "string" } }
+        },
+        "example": {
+          "name": "aka",
+          "price": 10,
+          "duration": 10,
+          "destination": "Goa",
+          "location": "India",
+          "maxGroupSize": 20,
+          "difficulty": "difficult",
+          "summary": "hii",
+          "description": "Full tour description",
+          "startDates": ["2026-04-20T00:00:00.000Z"],
+          "startLocation": {
+            "type": "Point",
+            "coordinates": [73.8567, 18.5204],
+            "address": "Sample address",
+            "description": "Start point"
+          }
+        }
+      },
+      "Booking": {
+        "type": "object",
+        "properties": {
+          "_id": { "type": "string" },
+          "tour": { "type": "string" },
+          "user": { "type": "string" },
+          "price": { "type": "number" },
+          "participants": { "type": "number" },
+          "startDate": { "type": "string", "format": "date-time" },
+          "status": { "type": "string" }
+        }
+      },
+      "Review": {
+        "type": "object",
+        "properties": {
+          "_id": { "type": "string" },
+          "review": { "type": "string" },
+          "rating": { "type": "number" },
+          "tour": { "type": "string" },
+          "user": { "type": "string" }
+        }
+      }
+    }
+  },
+  "paths": {
+    "/api/v1/auth/signup": {
+      "post": {
+        "summary": "Signup",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["name", "email", "password", "passwordConfirm"],
+                "properties": {
+                  "name": { "type": "string" },
+                  "email": { "type": "string" },
+                  "password": { "type": "string" },
+                  "passwordConfirm": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "201": { "description": "Created" } }
+      }
+    },
+    "/api/v1/auth/login": {
+      "post": {
+        "summary": "Login",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["email", "password"],
+                "properties": {
+                  "email": { "type": "string" },
+                  "password": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "200": { "description": "OK" } }
+      }
+    },
+    "/api/v1/auth/forgotPassword": {
+      "post": {
+        "summary": "Request password reset",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["email"],
+                "properties": { "email": { "type": "string" } }
+              }
+            }
+          }
+        },
+        "responses": { "200": { "description": "Token sent" } }
+      }
+    },
+    "/api/v1/auth/resetPassword/{token}": {
+      "patch": {
+        "summary": "Reset password",
+        "parameters": [
+          { "name": "token", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["password", "passwordConfirm"],
+                "properties": {
+                  "password": { "type": "string" },
+                  "passwordConfirm": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "200": { "description": "OK" } }
+      }
+    },
+    "/api/v1/tours": {
+      "get": {
+        "summary": "Get all tours",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "OK" } }
+      },
+      "post": {
+        "summary": "Create tour",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["name", "price", "difficulty"],
+                "properties": {
+                  "name": { "type": "string" },
+                  "price": { "type": "number" },
+                  "duration": { "type": "number" },
+                  "destination": { "type": "string" },
+                  "location": { "type": "string" },
+                  "maxGroupSize": { "type": "number" },
+                  "difficulty": { "type": "string", "enum": ["easy", "medium", "difficult"] },
+                  "summary": { "type": "string" },
+                  "description": { "type": "string" },
+                  "startDates": { "type": "array", "items": { "type": "string", "format": "date-time" } },
+                  "startLocation": {
+                    "type": "object",
+                    "properties": {
+                      "type": { "type": "string" },
+                      "coordinates": { "type": "array", "items": { "type": "number" } },
+                      "address": { "type": "string" },
+                      "description": { "type": "string" }
+                    }
+                  }
+                },
+                "example": {
+                  "name": "aka",
+                  "price": 10,
+                  "duration": 10,
+                  "maxGroupSize": 20,
+                  "difficulty": "difficult",
+                  "summary": "hii",
+                  "description": "Full tour description",
+                  "startDates": ["2026-04-20T00:00:00.000Z"],
+                  "startLocation": {
+                    "type": "Point",
+                    "coordinates": [73.8567, 18.5204],
+                    "address": "Sample address",
+                    "description": "Start point"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "201": { "description": "Created" } }
+      }
+    },
+    "/api/v1/bookings": {
+      "get": {
+        "summary": "Get all bookings (admin)",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "OK" } }
+      },
+      "post": {
+        "summary": "Create booking",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["tour", "price"],
+                "properties": {
+                  "tour": { "type": "string" },
+                  "price": { "type": "number" },
+                  "participants": { "type": "number" },
+                  "startDate": { "type": "string", "format": "date-time" }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "201": { "description": "Created" } }
+      }
+    },
+    "/api/v1/bookings/my-bookings": {
+      "get": {
+        "summary": "Get my bookings",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "OK" } }
+      }
+    },
+    "/api/v1/bookings/{id}": {
+      "get": {
+        "summary": "Get booking by id (admin)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "OK" } }
+      },
+      "patch": {
+        "summary": "Update booking (admin)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/Booking" } }
+          }
+        },
+        "responses": { "200": { "description": "OK" } }
+      },
+      "delete": {
+        "summary": "Delete booking (admin)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "204": { "description": "Deleted" } }
+      }
+    },
+    "/api/v1/tours/{id}": {
+      "get": {
+        "summary": "Get tour by id",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "OK" } }
+      },
+      "patch": {
+        "summary": "Update tour",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/Tour" } }
+          }
+        },
+        "responses": { "200": { "description": "OK" } }
+      },
+      "delete": {
+        "summary": "Delete tour",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "204": { "description": "Deleted" } }
+      }
+    },
+    "/api/v1/tours/{id}/images": {
+      "patch": {
+        "summary": "Upload tour images",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "imageCover": { "type": "string", "format": "binary" },
+                  "images": { "type": "array", "items": { "type": "string", "format": "binary" } }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "200": { "description": "OK" } }
+      }
+    },
+    "/api/v1/reviews": {
+      "get": {
+        "summary": "Get all reviews",
+        "responses": { "200": { "description": "OK" } }
+      },
+      "post": {
+        "summary": "Create review",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/Review" } }
+          }
+        },
+        "responses": { "201": { "description": "Created" } }
+      }
+    },
+    "/api/v1/reviews/{id}": {
+      "patch": {
+        "summary": "Update review",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/Review" } }
+          }
+        },
+        "responses": { "200": { "description": "OK" } }
+      },
+      "delete": {
+        "summary": "Delete review",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "204": { "description": "Deleted" } }
+      }
+    },
+    "/api/v1/users/me": {
+      "patch": {
+        "summary": "Update current user (name/email/photo)",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": { "type": "string" },
+                  "email": { "type": "string" },
+                  "photo": { "type": "string", "format": "binary" }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "200": { "description": "OK" } }
+      }
+    },
+    "/api/v1/payments/mock": {
+      "post": {
+        "summary": "Mock payment",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "amount": { "type": "number" },
+                  "currency": { "type": "string" },
+                  "reference": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "201": { "description": "Created" } }
+      }
+    }
+  }
+}

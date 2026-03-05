@@ -1,0 +1,27 @@
+extends layout
+
+block content
+  main.dashboard
+    .dashboard-header
+      h1 Manage Bookings
+    if bookings && bookings.length
+      table.tour-table
+        thead
+          tr
+            th Tour
+            th User
+            th Date
+            th Travelers
+            th Price
+            th Status
+        tbody
+          each b in bookings
+            tr
+              td= b.tour ? b.tour.name : 'n/a'
+              td= b.user ? b.user.email : 'n/a'
+              td= b.startDate ? b.startDate.toDateString() : 'n/a'
+              td= b.participants || 1
+              td= b.price
+              td= b.status
+    else
+      p No bookings found.

@@ -1,0 +1,41 @@
+extends layout
+
+block content
+  main.dashboard
+    .dashboard-header
+      h1 My Bookings
+    if bookings && bookings.length
+      table.tour-table
+        thead
+          tr
+            th Tour
+            th Date
+            th Travelers
+            th Price
+            th Status
+            th Payment
+            th Actions
+        tbody
+          each booking in bookings
+            tr
+              td= booking.tour ? booking.tour.name : 'n/a'
+              td= booking.startDate ? booking.startDate.toDateString() : 'n/a'
+              td= booking.participants || 1
+              td= booking.price
+              td= booking.status
+              td
+                if booking.paid
+                  span Paid
+                  if booking.paymentId
+                    span &nbsp;
+                    span= booking.paymentId.reference
+                else
+                  span Unpaid
+              td.actions
+                if !booking.paid
+                  a.btn.btn-ghost(href=`/my-bookings/${booking.id}/pay`) Pay Now
+                a.btn.btn-ghost(href=`/my-bookings/${booking.id}/edit`) Edit
+                form(method="POST", action=`/my-bookings/${booking.id}/cancel`)
+                  button.btn.btn-danger(type="submit") Cancel
+    else
+      p No bookings yet.
